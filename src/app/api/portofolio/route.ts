@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 async function initTables() {
   await query(`CREATE TABLE IF NOT EXISTS "About" (birthplace TEXT, currentfocus TEXT, bio TEXT)`);
   await query(`CREATE TABLE IF NOT EXISTS "Skills" (id TEXT PRIMARY KEY, name TEXT, category TEXT, level INT)`);
