@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL") // Menggunakan koneksi pooling dari Vercel
+  directUrl = env("POSTGRES_URL_NON_POOLING") // Menggunakan koneksi langsung
+}
+
+// Tabel untuk About (Bio)
+model About {
+  id            String  @id @default(cuid())
+  bio           String  @db.Text
+  birthPlace    String
+  favoriteColor String
+  currentFocus  String
+}
+
+// Tabel untuk Contact
+model Contact {
+  id        String  @id @default(cuid())
+  email     String
+  github    String?
+  instagram String?
+  linkedin  String?
+  other     String?
+}
+
+// Tabel untuk Experience / Timeline
+model Experience {
+  id          String  @id @default(cuid())
+  title       String
+  description String  @db.Text
+  year        String
+  type        String
+}
+
+// Tabel untuk Projects
+model Project {
+  id           String   @id @default(cuid())
+  title        String
+  description  String   @db.Text
+  technologies String[] // Array string (khusus Postgres)
+  image        String?
+  githubUrl    String?
+  liveUrl      String?
+  year         String
+  featured     Boolean  @default(false)
+}
+
+// Tabel untuk Skills
+model Skill {
+  id       String @id @default(cuid())
+  name     String
+  category String
+  level    Int
+}
+
+// Tabel untuk Music
+model Music {
+  id        String  @id @default(cuid())
+  platform  String
+  title     String
+  artist    String
+  url       String
+  thumbnail String?
+}
