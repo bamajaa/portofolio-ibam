@@ -1,0 +1,90 @@
+import { NextResponse } from 'next/server';
+import { query } from '@/lib/db';
+
+async function initTables() {
+  await query(`CREATE TABLE IF NOT EXISTS "About" (birthplace TEXT, currentfocus TEXT, bio TEXT)`);
+  await query(`CREATE TABLE IF NOT EXISTS "Skills" (id TEXT PRIMARY KEY, name TEXT, category TEXT, level INT)`);
+  await query(`CREATE TABLE IF NOT EXISTS "Projects" (id TEXT PRIMARY KEY, title TEXT, description TEXT, technologies TEXT[], year TEXT, featured BOOLEAN, githuburl TEXT, liveurl TEXT, image TEXT)`);
+  await query(`CREATE TABLE IF NOT EXISTS "Experience" (id TEXT PRIMARY KEY, title TEXT, description TEXT, year TEXT, type TEXT)`);
+  await query(`CREATE TABLE IF NOT EXISTS "Contact" (email TEXT, github TEXT, instagram TEXT, linkedin TEXT)`);
+  await query(`CREATE TABLE IF NOT EXISTS "Music" (id TEXT PRIMARY KEY, platform TEXT, title TEXT, artist TEXT, url TEXT, thumbnail TEXT)`);
+}
+
+export async function GET() {
+  try {
+    await initTables();
+    const aboutRes = await query('SELECT * FROM "About" LIMIT 1');
+    const skillsRes = await query('SELECT * FROM "Skills"');
+    const projectsRes = await query('SELECT * FROM "Projects"');
+    const experienceRes = await query('SELECT * FROM "Experience"');
+    const contactRes = await query('SELECT * FROM "Contact" LIMIT 1');
+    const musicRes = await query('SELECT * FROM "Music"');
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        about: aboutRes.rows[0] ? { birthPlace: aboutRes.rows[0].birthplace, currentFocus: aboutRes.rows[0].currentfocus, bio: aboutRes.rows[0].bio } : null,
+        skills: skillsRes.rows,
+        projects: projectsRes.rows.map(p => ({ ...p, githubUrl: p.githuburl, liveUrl: p.liveurl })),
+        experiences: experienceRes.rows,
+        contact: contactRes.rows[0] || null,
+        music: musicRes.rows,
+      }
+    });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ success: false, error: 'Gagal memuat data' }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    await initTables();
+    const body = await request.json();
+    const { about, skills, projects, experiences, contact, music } = body;
+
+    if (about) {
+      await query('DELETE FROM "About"');
+      await query(`INSERT INTO "About" (birthplace, currentfocus, bio) VALUES ($1, $2, $3)`, [about.birthPlace, about.currentFocus, about.bio]);
+    }
+
+    if (skills) {
+      await query('DELETE FROM "Skills"');
+      for (const s of skills) {
+        await query(`INSERT INTO "Skills" (id, name, category, level) VALUES ($1, $2, $3, $4)`, [s.id || Math.random().toString(), s.name, s.category, s.level]);
+      }
+    }
+
+    if (projects) {
+      await query('DELETE FROM "Projects"');
+      for (const p of projects) {
+        await query(`INSERT INTO "Projects" (id, title, description, technologies, year, featured, githuburl, liveurl, image) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, 
+          [p.id || Math.random().toString(), p.title, p.description, p.technologies, p.year, p.featured || false, p.githubUrl || '', p.liveUrl || '', p.image || '']);
+      }
+    }
+
+    if (experiences) {
+      await query('DELETE FROM "Experience"');
+      for (const e of experiences) {
+        await query(`INSERT INTO "Experience" (id, title, description, year, type) VALUES ($1, $2, $3, $4, $5)`, [e.id || Math.random().toString(), e.title, e.description, e.year, e.type]);
+      }
+    }
+
+    if (contact) {
+      await query('DELETE FROM "Contact"');
+      await query(`INSERT INTO "Contact" (email, github, instagram, linkedin) VALUES ($1, $2, $3, $4)`, [contact.email, contact.github, contact.instagram, contact.linkedin]);
+    }
+
+    if (music) {
+      await query('DELETE FROM "Music"');
+      for (const m of music) {
+        await query(`INSERT INTO "Music" (id, platform, title, artist, url, thumbnail) VALUES ($1, $2, $3, $4, $5, $6)`, [m.id || Math.random().toString(), m.platform || 'spotify', m.title, m.artist, m.url, m.thumbnail]);
+      }
+    }
+
+    return NextResponse.json({ success: true, message: 'Berhasil disimpan ke database!' });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ success: false, error: 'Gagal menyimpan data' }, { status: 500 });
+  }
+}
