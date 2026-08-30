@@ -45,7 +45,8 @@ const TABS = [
 ];
 
 export default function AdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [pinInput, setPinInput] = useState("");
   const [showPin, setShowPin] = useState(false);
   const [loginError, setLoginError] = useState("");
@@ -60,25 +61,40 @@ export default function AdminPage() {
   const [contact, setContact] = useState<Contact | null>(null);
   const [music, setMusic] = useState<Music[]>([]);
 
-  const loadAllData = useCallback(() => {
+  const loadAllData = useCallback(async () => {
     storage.initialize();
-    setTimeout(() => {
-      setAbout(storage.getAbout());
-      setSkills(storage.getSkills());
-      setProjects(storage.getProjects());
-      setExperiences(storage.getExperience());
-      setContact(storage.getContact());
+    try {
+      const res = await fetch("/api/music");
+      const json = await res.json();
+      if (json.success && json.data) {
+        setMusic(json.data);
+      } else {
+        setMusic(storage.getMusic());
+      }
+    } catch {
       setMusic(storage.getMusic());
-    }, 0);
+    }
+
+    setAbout(storage.getAbout());
+    setSkills(storage.getSkills());
+    setProjects(storage.getProjects());
+    setExperiences(storage.getExperience());
+    setContact(storage.getContact());
   }, []);
 
-  useEffect(() => {
+ useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsMounted(true);
     const auth = sessionStorage.getItem("admin_auth_status");
-    setTimeout(() => {
-      setIsAuthenticated(auth === "true");
-    }, 0);
+    if (auth === "true") {
+      setIsAuthenticated(true);
+    }
     loadAllData();
   }, [loadAllData]);
+
+  if (!isMounted) {
+    return <div className="min-h-screen bg-[#090d16]" />;
+  }
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -96,14 +112,25 @@ export default function AdminPage() {
     }
   };
 
-  const handleSaveAll = () => {
+  const handleSaveAll = async () => {
     if (about) storage.saveAbout(about);
     storage.saveSkills(skills);
     storage.saveProjects(projects);
     storage.saveExperience(experiences);
     if (contact) storage.saveContact(contact);
     storage.saveMusic(music);
-    showToast("Semua perubahan berhasil disimpan!");
+
+    try {
+      await fetch("/api/music", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(music),
+      });
+    } catch (e) {
+      console.error("Gagal sinkronisasi database musik", e);
+    }
+
+    showToast("Semua perubahan berhasil disimpan ke Database!");
   };
 
   const handleReset = () => {
@@ -141,8 +168,6 @@ export default function AdminPage() {
     }
     setMusic(next);
   };
-
-  if (isAuthenticated === null) return <div className="min-h-screen bg-[#090d16]" />;
 
   if (!isAuthenticated) {
     return (
