@@ -51,39 +51,39 @@ export const defaultSkills: Skill[] = [
 export const defaultExperience: Experience[] = [
   {
     id: "1",
-    title: "Started exploring programming",
-    description: "Began learning HTML, CSS, and JavaScript through online tutorials and school curriculum.",
-    year: "2024",
+    title: "Fundamental website - Coding Studio",
+    description: "Learn the basic concepts of websites. Get to know and understand HTML and CSS.",
+    year: "2025",
     type: "learning",
   },
   {
     id: "2",
-    title: "Built first web projects",
-    description: "Created static websites and simple interactive pages. Learned Git and GitHub workflow.",
-    year: "2025",
-    type: "project",
+    title: "Design Thinking - Samsung Solve For Tomorrow",
+    description: "Getting to know the term \"Design Thinking\" and learning more deeply how to apply it in daily life.",
+    year: "2026",
+    type: "learning",
   },
   {
     id: "3",
-    title: "Learning React and Next.js",
-    description: "Started building React applications. Explored component architecture and state management.",
-    year: "2025",
+    title: "Coding camp 2026 - DBS Foundation",
+    description: "Deepen your knowledge of JavaScript, modularity, and Node.js for full-stack development.",
+    year: "2026",
     type: "learning",
   },
   {
     id: "4",
-    title: "Building full-stack projects",
-    description: "Developing larger applications with Next.js, databases, and authentication. Learning backend concepts.",
-    year: "2026",
-    type: "project",
-  },
-  {
-    id: "5",
-    title: "Exploring cloud and AI",
-    description: "Experimenting with Vercel deployment, serverless functions, and AI integration in web apps.",
+    title: "AWS AI Academy - AWS",
+    description: "Get to know artificial intelligence and how to use it, and learn about machine learning and cloud computing.",
     year: "2026",
     type: "learning",
   },
+  {
+    id: "5",
+    title: "Microsoft Elevate Training Center - Microsoft",
+    description: "The Microsoft Elevate Training Center focuses on developing future-ready technology skills, with a core curriculum covering Artificial Intelligence (AI), data science.",
+    year: "2026",
+    type: "learning",
+  }
 ];
 
 export const defaultContact: Contact = {
@@ -97,8 +97,8 @@ export const defaultContact: Contact = {
 export const defaultMusic: Music[] = [];
 
 export const defaultAbout: About = {
-  bio: "Student developer who's building, learning, and experimenting with technology. Currently focused on full-stack web development with Next.js and React.",
+  bio: "My name is Ihsan Hafidz Assidiq. I am a student developer who's building, learning, and experimenting with technology. Currently focused on full-stack web development with Next.js and React.",
   birthPlace: "Jakarta, Indonesia",
-  favoriteColor: "#22c55e",
+  favoriteColor: "#10b981",
   currentFocus: "Full-stack Web Development",
 };
