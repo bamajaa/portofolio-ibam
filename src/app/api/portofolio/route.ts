@@ -48,46 +48,83 @@ export async function POST(request: Request) {
 
     if (about) {
       await query('DELETE FROM "About"');
-      await query(`INSERT INTO "About" (birthplace, currentfocus, bio) VALUES ($1, $2, $3)`, [about.birthPlace, about.currentFocus, about.bio]);
+      await query(`INSERT INTO "About" (birthplace, currentfocus, bio) VALUES ($1, $2, $3)`, [
+        about.birthPlace || '', 
+        about.currentFocus || '', 
+        about.bio || ''
+      ]);
     }
 
-    if (Array.isArray(skills) && skills.length > 0) {
+    if (Array.isArray(skills)) {
       await query('DELETE FROM "Skills"');
       for (const s of skills) {
-        await query(`INSERT INTO "Skills" (id, name, category, level) VALUES ($1, $2, $3, $4)`, [s.id || Math.random().toString(), s.name, s.category, s.level]);
+        await query(`INSERT INTO "Skills" (id, name, category, level) VALUES ($1, $2, $3, $4)`, [
+          s.id || Math.random().toString(), 
+          s.name || '', 
+          s.category || 'Frontend', 
+          Number(s.level) || 0
+        ]);
       }
     }
 
-    if (Array.isArray(projects) && projects.length > 0) {
+    if (Array.isArray(projects)) {
       await query('DELETE FROM "Projects"');
       for (const p of projects) {
-        await query(`INSERT INTO "Projects" (id, title, description, technologies, year, featured, githuburl, liveurl, image) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, 
-          [p.id || Math.random().toString(), p.title, p.description, p.technologies, p.year, p.featured || false, p.githubUrl || '', p.liveUrl || '', p.image || '']);
+        await query(`INSERT INTO "Projects" (id, title, description, technologies, year, featured, githuburl, liveurl, image) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [
+          p.id || Math.random().toString(), 
+          p.title || '', 
+          p.description || '', 
+          Array.isArray(p.technologies) ? p.technologies : [], 
+          p.year || '', 
+          Boolean(p.featured), 
+          p.githubUrl || '', 
+          p.liveUrl || '', 
+          p.image || ''
+        ]);
       }
     }
 
-    if (Array.isArray(experiences) && experiences.length > 0) {
+    if (Array.isArray(experiences)) {
       await query('DELETE FROM "Experience"');
       for (const e of experiences) {
-        await query(`INSERT INTO "Experience" (id, title, description, year, type) VALUES ($1, $2, $3, $4, $5)`, [e.id || Math.random().toString(), e.title, e.description, e.year, e.type]);
+        await query(`INSERT INTO "Experience" (id, title, description, year, type) VALUES ($1, $2, $3, $4, $5)`, [
+          e.id || Math.random().toString(), 
+          e.title || '', 
+          e.description || '', 
+          e.year || '', 
+          e.type || ''
+        ]);
       }
     }
 
     if (contact) {
       await query('DELETE FROM "Contact"');
-      await query(`INSERT INTO "Contact" (email, github, instagram, linkedin) VALUES ($1, $2, $3, $4)`, [contact.email, contact.github, contact.instagram, contact.linkedin]);
+      await query(`INSERT INTO "Contact" (email, github, instagram, linkedin) VALUES ($1, $2, $3, $4)`, [
+        contact.email || '', 
+        contact.github || '', 
+        contact.instagram || '', 
+        contact.linkedin || ''
+      ]);
     }
 
-    if (Array.isArray(music) && music.length > 0) {
+    if (Array.isArray(music)) {
       await query('DELETE FROM "Music"');
       for (const m of music) {
-        await query(`INSERT INTO "Music" (id, platform, title, artist, url, thumbnail) VALUES ($1, $2, $3, $4, $5, $6)`, [m.id || Math.random().toString(), m.platform || 'spotify', m.title, m.artist, m.url, m.thumbnail]);
+        await query(`INSERT INTO "Music" (id, platform, title, artist, url, thumbnail) VALUES ($1, $2, $3, $4, $5, $6)`, [
+          m.id || Math.random().toString(), 
+          m.platform || 'spotify', 
+          m.title || '', 
+          m.artist || '', 
+          m.url || '', 
+          m.thumbnail || ''
+        ]);
       }
     }
 
     return NextResponse.json({ success: true, message: 'Berhasil disimpan ke database!' });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false, error: 'Gagal menyimpan data' }, { status: 500 });
+  } catch (error: unknown) {
+    console.error("API POST Error:", error);
+    const errorMessage = error instanceof Error ? error.message : 'Gagal menyimpan data';
+    return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
   }
 }
