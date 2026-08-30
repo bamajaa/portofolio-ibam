@@ -121,16 +121,16 @@ export default function AdminPage() {
     storage.saveMusic(music);
 
     try {
-      await fetch("/api/music", {
+      await fetch("/api/portfolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(music),
+        body: JSON.stringify({ about, skills, projects, experiences, contact, music }),
       });
     } catch (e) {
-      console.error("Gagal sinkronisasi database musik", e);
+      console.error("Gagal sinkronisasi database cloud", e);
     }
 
-    showToast("Semua perubahan berhasil disimpan ke Database!");
+    showToast("Semua perubahan berhasil disimpan ke Cloud Database!");
   };
 
   const handleReset = () => {
