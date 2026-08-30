@@ -48,14 +48,14 @@ export async function POST(request: Request) {
       await query(`INSERT INTO "About" (birthplace, currentfocus, bio) VALUES ($1, $2, $3)`, [about.birthPlace, about.currentFocus, about.bio]);
     }
 
-    if (skills) {
+    if (Array.isArray(skills) && skills.length > 0) {
       await query('DELETE FROM "Skills"');
       for (const s of skills) {
         await query(`INSERT INTO "Skills" (id, name, category, level) VALUES ($1, $2, $3, $4)`, [s.id || Math.random().toString(), s.name, s.category, s.level]);
       }
     }
 
-    if (projects) {
+    if (Array.isArray(projects) && projects.length > 0) {
       await query('DELETE FROM "Projects"');
       for (const p of projects) {
         await query(`INSERT INTO "Projects" (id, title, description, technologies, year, featured, githuburl, liveurl, image) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, 
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (experiences) {
+    if (Array.isArray(experiences) && experiences.length > 0) {
       await query('DELETE FROM "Experience"');
       for (const e of experiences) {
         await query(`INSERT INTO "Experience" (id, title, description, year, type) VALUES ($1, $2, $3, $4, $5)`, [e.id || Math.random().toString(), e.title, e.description, e.year, e.type]);
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       await query(`INSERT INTO "Contact" (email, github, instagram, linkedin) VALUES ($1, $2, $3, $4)`, [contact.email, contact.github, contact.instagram, contact.linkedin]);
     }
 
-    if (music) {
+    if (Array.isArray(music) && music.length > 0) {
       await query('DELETE FROM "Music"');
       for (const m of music) {
         await query(`INSERT INTO "Music" (id, platform, title, artist, url, thumbnail) VALUES ($1, $2, $3, $4, $5, $6)`, [m.id || Math.random().toString(), m.platform || 'spotify', m.title, m.artist, m.url, m.thumbnail]);
