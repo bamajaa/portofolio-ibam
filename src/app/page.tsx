@@ -156,7 +156,43 @@ export default function Home() {
 
   useEffect(() => {
     storage.initialize();
-    const timer = setTimeout(() => {
+
+    async function fetchCloudData() {
+      try {
+        const res = await fetch("/api/portfolio");
+        const json = await res.json();
+        if (json.success && json.data) {
+          const cloud = json.data;
+          const newAbout = cloud.about || storage.getAbout() || defaultAbout;
+          const newSkills = cloud.skills?.length ? cloud.skills : (storage.getSkills() || defaultSkills);
+          const newProjects = cloud.projects?.length ? cloud.projects : (storage.getProjects() || defaultProjects);
+          const newExp = cloud.experiences?.length ? cloud.experiences : (storage.getExperience() || defaultExperience);
+          const newContact = cloud.contact || storage.getContact() || defaultContact;
+          const newMusic = cloud.music?.length ? cloud.music : (storage.getMusic() || defaultMusic);
+
+          setData({
+            about: newAbout,
+            skills: newSkills,
+            projects: newProjects,
+            experience: newExp,
+            contact: newContact,
+            music: newMusic,
+          });
+
+          // Sinkronkan ke local storage juga
+          storage.saveAbout(newAbout);
+          storage.saveSkills(newSkills);
+          storage.saveProjects(newProjects);
+          storage.saveExperience(newExp);
+          storage.saveContact(newContact);
+          storage.saveMusic(newMusic);
+          return;
+        }
+      } catch (e) {
+        console.error("Gagal mengambil data dari database cloud, menggunakan cache lokal", e);
+      }
+
+      // Fallback jika fetch gagal
       setData({
         about: storage.getAbout() || defaultAbout,
         skills: storage.getSkills() || defaultSkills,
@@ -165,9 +201,9 @@ export default function Home() {
         contact: storage.getContact() || defaultContact,
         music: storage.getMusic() || defaultMusic,
       });
-    }, 0);
+    }
 
-    return () => clearTimeout(timer);
+    fetchCloudData();
   }, []);
 
   const { about, skills, projects, experience, contact, music } = data;
@@ -268,8 +304,6 @@ export default function Home() {
 
             <div className="p-6 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-md flex flex-col items-center justify-center text-center group hover:border-emerald-500/30 transition-all">
               <div className="relative w-28 h-28 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-[0_0_25px_rgba(16,185,129,0.2)] group-hover:scale-105 transition-transform mb-4">
-                
-                {/* 👇 BAGIAN INI SUDAH DIUBAH MENJADI FOTO PROFIL 👇 */}
                 <div className="w-full h-full bg-zinc-950 rounded-2xl flex items-center justify-center overflow-hidden">
                   <img 
                     src="/profile.jpg" 
@@ -277,7 +311,6 @@ export default function Home() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-
               </div>
               <span className="text-xs text-zinc-400 uppercase tracking-widest font-semibold">Ihsan Hafidz</span>
               <span className="text-[11px] text-emerald-400/80 font-mono mt-0.5">Software Developer</span>
@@ -378,7 +411,6 @@ export default function Home() {
                 className="flex flex-col justify-between p-6 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 hover:border-emerald-500/40 hover:shadow-[0_0_25px_rgba(16,185,129,0.1)] transition-all backdrop-blur-sm group"
               >
                 <div>
-                  {/* Bagian Gambar Project */}
                   {project.image && (
                     <div className="w-full h-40 mb-5 rounded-xl overflow-hidden border border-zinc-800/60 relative">
                       <img 
@@ -445,8 +477,6 @@ export default function Home() {
               music.map((track) => (
                 <div key={track.id} className="flex items-center justify-between p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-sm hover:border-emerald-500/30 transition-all">
                   <div className="flex items-center gap-3.5 overflow-hidden">
-                    
-                    {/* Thumbnail Music */}
                     {track.thumbnail ? (
                       <img 
                         src={track.thumbnail} 
