@@ -118,7 +118,7 @@ export default function AdminPage() {
     }
   };
 
-  const handleSaveAll = async () => {
+ const handleSaveAll = async () => {
     if (about) storage.saveAbout(about);
     storage.saveSkills(skills);
     storage.saveProjects(projects);
@@ -127,11 +127,22 @@ export default function AdminPage() {
     storage.saveMusic(music);
 
     try {
-      await fetch("/api/portfolio", {
+      const response = await fetch("/api/portfolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ about, skills, projects, experiences, contact, music }),
+        body: JSON.stringify({ 
+          about, 
+          skills, 
+          projects, 
+          experiences, 
+          contact, 
+          music 
+        }),
       });
+      const result = await response.json();
+      if (!result.success) {
+        console.error("Gagal dari server:", result.error);
+      }
     } catch (e) {
       console.error("Gagal sinkronisasi database cloud", e);
     }
