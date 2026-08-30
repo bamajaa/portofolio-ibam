@@ -64,15 +64,20 @@ export default function AdminPage() {
   const loadAllData = useCallback(async () => {
     storage.initialize();
     try {
-      const res = await fetch("/api/music");
+      const res = await fetch(`/api/portfolio?t=${Date.now()}`);
       const json = await res.json();
       if (json.success && json.data) {
-        setMusic(json.data);
-      } else {
-        setMusic(storage.getMusic());
+        const cloud = json.data;
+        setAbout(cloud.about || storage.getAbout());
+        setSkills(cloud.skills?.length ? cloud.skills : storage.getSkills());
+        setProjects(cloud.projects?.length ? cloud.projects : storage.getProjects());
+        setExperiences(cloud.experiences?.length ? cloud.experiences : storage.getExperience());
+        setContact(cloud.contact || storage.getContact());
+        setMusic(cloud.music?.length ? cloud.music : storage.getMusic());
+        return;
       }
-    } catch {
-      setMusic(storage.getMusic());
+    } catch (e) {
+      console.error("Gagal memuat dari API portfolio", e);
     }
 
     setAbout(storage.getAbout());
@@ -80,6 +85,7 @@ export default function AdminPage() {
     setProjects(storage.getProjects());
     setExperiences(storage.getExperience());
     setContact(storage.getContact());
+    setMusic(storage.getMusic());
   }, []);
 
  useEffect(() => {
