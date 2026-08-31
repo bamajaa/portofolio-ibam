@@ -157,18 +157,31 @@ export default function Home() {
   useEffect(() => {
     storage.initialize();
 
-    async function fetchCloudData() {
+   async function fetchCloudData() {
       try {
-        const res = await fetch("/api/portfolio");
+        // PERBAIKAN 1: Tambahkan Cache-Buster & Header No-Cache
+        const res = await fetch(`/api/portfolio?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+          }
+        });
+        
         const json = await res.json();
+        
         if (json.success && json.data) {
           const cloud = json.data;
-          const newAbout = cloud.about || storage.getAbout() || defaultAbout;
-          const newSkills = cloud.skills?.length ? cloud.skills : (storage.getSkills() || defaultSkills);
-          const newProjects = cloud.projects?.length ? cloud.projects : (storage.getProjects() || defaultProjects);
-          const newExp = cloud.experiences?.length ? cloud.experiences : (storage.getExperience() || defaultExperience);
-          const newContact = cloud.contact || storage.getContact() || defaultContact;
-          const newMusic = cloud.music?.length ? cloud.music : (storage.getMusic() || defaultMusic);
+          
+          // PERBAIKAN 2: Prioritaskan Cloud 100%. Abaikan local storage saat load data.
+          // Hanya gunakan defaultData JIKA tabel database di cloud memang kosong.
+          const newAbout = cloud.about || defaultAbout;
+          const newSkills = cloud.skills?.length ? cloud.skills : defaultSkills;
+          const newProjects = cloud.projects?.length ? cloud.projects : defaultProjects;
+          const newExp = cloud.experiences?.length ? cloud.experiences : defaultExperience;
+          const newContact = cloud.contact || defaultContact;
+          const newMusic = cloud.music?.length ? cloud.music : defaultMusic;
 
           setData({
             about: newAbout,
@@ -179,20 +192,13 @@ export default function Home() {
             music: newMusic,
           });
 
-          // Sinkronkan ke local storage juga
-          storage.saveAbout(newAbout);
-          storage.saveSkills(newSkills);
-          storage.saveProjects(newProjects);
-          storage.saveExperience(newExp);
-          storage.saveContact(newContact);
-          storage.saveMusic(newMusic);
-          return;
+          return; // Berhenti di sini jika fetch cloud berhasil
         }
       } catch (e) {
-        console.error("Gagal mengambil data dari database cloud, menggunakan cache lokal", e);
+        console.error("Gagal mengambil data dari database cloud", e);
       }
 
-      // Fallback jika fetch gagal
+      // PERBAIKAN 3: Fallback ke storage HANYA dilakukan jika API benar-benar mati/error.
       setData({
         about: storage.getAbout() || defaultAbout,
         skills: storage.getSkills() || defaultSkills,
