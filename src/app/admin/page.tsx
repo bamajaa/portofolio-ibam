@@ -4,6 +4,14 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
+  defaultAbout,
+  defaultSkills,
+  defaultProjects,
+  defaultExperience,
+  defaultContact,
+  defaultMusic,
+} from "@/data/default-data";
+import {
   LogOut,
   RotateCcw,
   Save,
@@ -62,10 +70,9 @@ export default function AdminPage() {
   const [contact, setContact] = useState<Contact | null>(null);
   const [music, setMusic] = useState<Music[]>([]);
 
-  const loadAllData = useCallback(async () => {
+ const loadAllData = useCallback(async () => {
     storage.initialize();
     try {
-      // Pastikan ada parameter ?t=... DAN header Cache-Control
       const res = await fetch(`/api/portfolio?t=${Date.now()}`, {
         cache: 'no-store',
         headers: {
@@ -76,15 +83,30 @@ export default function AdminPage() {
       });
       
       const json = await res.json();
+      
       if (json.success && json.data) {
-        // ... (kode set state kamu) ...
+        const cloud = json.data;
+        
+        // Cek jika database masih kosong, berikan default data agar form tidak blank
+        setAbout(cloud.about || defaultAbout);
+        setSkills(cloud.skills?.length ? cloud.skills : defaultSkills);
+        setProjects(cloud.projects?.length ? cloud.projects : defaultProjects);
+        setExperiences(cloud.experiences?.length ? cloud.experiences : defaultExperience);
+        setContact(cloud.contact || defaultContact);
+        setMusic(cloud.music?.length ? cloud.music : defaultMusic);
         return;
       }
     } catch (e) {
       console.error("Gagal memuat dari API portfolio", e);
     }
 
-    // ... (kode fallback storage lokal) ...
+    // Fallback jika API gagal total
+    setAbout(storage.getAbout() || defaultAbout);
+    setSkills(storage.getSkills() || defaultSkills);
+    setProjects(storage.getProjects() || defaultProjects);
+    setExperiences(storage.getExperience() || defaultExperience);
+    setContact(storage.getContact() || defaultContact);
+    setMusic(storage.getMusic() || defaultMusic);
   }, []);
 
  useEffect(() => {
