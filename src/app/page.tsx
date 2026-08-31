@@ -572,7 +572,7 @@ async function fetchCloudData() {
         </motion.section>
 
         <footer className="w-full py-8 text-center text-xs text-zinc-600 font-mono border-t border-zinc-900 mt-12">
-          <p>© {new Date().getFullYear()} Ihsan Hafidz. Built with Next.js, TailwindCSS & Framer Motion.</p>
+          <p>© {new Date().getFullYear()} Ihsan Hafidz. Built with love and Next.js, TailwindCSS & Framer Motion.</p>
         </footer>
 
       </main>
