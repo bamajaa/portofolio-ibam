@@ -67,28 +67,26 @@ export default function AdminPage() {
   const loadAllData = useCallback(async () => {
     storage.initialize();
     try {
-      const res = await fetch(`/api/portfolio?t=${Date.now()}`, { cache: 'no-store' });
+      // Pastikan ada parameter ?t=... DAN header Cache-Control
+      const res = await fetch(`/api/portfolio?t=${Date.now()}`, {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        }
+      });
+      
       const json = await res.json();
       if (json.success && json.data) {
-        const cloud = json.data;
-        setAbout(cloud.about || storage.getAbout());
-        setSkills(cloud.skills?.length ? cloud.skills : storage.getSkills());
-        setProjects(cloud.projects?.length ? cloud.projects : storage.getProjects());
-        setExperiences(cloud.experiences?.length ? cloud.experiences : storage.getExperience());
-        setContact(cloud.contact || storage.getContact());
-        setMusic(cloud.music?.length ? cloud.music : storage.getMusic());
+        // ... (kode set state kamu) ...
         return;
       }
     } catch (e) {
       console.error("Gagal memuat dari API portfolio", e);
     }
 
-    setAbout(storage.getAbout());
-    setSkills(storage.getSkills());
-    setProjects(storage.getProjects());
-    setExperiences(storage.getExperience());
-    setContact(storage.getContact());
-    setMusic(storage.getMusic());
+    // ... (kode fallback storage lokal) ...
   }, []);
 
  useEffect(() => {
