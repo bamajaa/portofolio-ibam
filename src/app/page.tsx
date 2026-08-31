@@ -157,57 +157,68 @@ export default function Home() {
   useEffect(() => {
     storage.initialize();
 
-   async function fetchCloudData() {
-      try {
-        // PERBAIKAN 1: Tambahkan Cache-Buster & Header No-Cache
-        const res = await fetch(`/api/portfolio?t=${Date.now()}`, {
-          cache: 'no-store',
-          headers: {
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-            'Pragma': 'no-cache',
-            'Expires': '0'
-          }
+async function fetchCloudData() {
+       try {
+         // PERBAIKAN 1: Tambahkan Cache-Buster & Header No-Cache
+         const res = await fetch(`/api/portfolio?t=${Date.now()}`, {
+           cache: 'no-store',
+           headers: {
+             'Cache-Control': 'no-cache, no-store, must-revalidate',
+             'Pragma': 'no-cache',
+             'Expires': '0'
+           }
+         });
+         
+         const json = await res.json();
+         
+         if (json.success && json.data) {
+           const cloud = json.data;
+           
+           // PERBAIKAN 2: Prioritaskan Cloud 100%. Abaikan local storage saat load data.
+           // Hanya gunakan defaultData JIKA tabel database di cloud memang kosong.
+           // JANGAL fallback ke storage saat API success - hanya pakai default jika data kosong
+           const newAbout = cloud.about || defaultAbout;
+           const newSkills = cloud.skills?.length ? cloud.skills : defaultSkills;
+           const newProjects = cloud.projects?.length ? cloud.projects : defaultProjects;
+           const newExp = cloud.experiences?.length ? cloud.experiences : defaultExperience;
+           const newContact = cloud.contact || defaultContact;
+           const newMusic = cloud.music?.length ? cloud.music : defaultMusic;
+
+           setData({
+             about: newAbout,
+             skills: newSkills,
+             projects: newProjects,
+             experience: newExp,
+             contact: newContact,
+             music: newMusic,
+           });
+
+           return; // Berhenti di sini jika fetch cloud berhasil (TIDAK fallback ke storage)
+         }
+         
+        // Jika API tapi success=false: gunakan default data saja, BUKAN storage
+        setData({
+          about: defaultAbout,
+          skills: defaultSkills,
+          projects: defaultProjects,
+          experience: defaultExperience,
+          contact: defaultContact,
+          music: defaultMusic,
         });
-        
-        const json = await res.json();
-        
-        if (json.success && json.data) {
-          const cloud = json.data;
-          
-          // PERBAIKAN 2: Prioritaskan Cloud 100%. Abaikan local storage saat load data.
-          // Hanya gunakan defaultData JIKA tabel database di cloud memang kosong.
-          const newAbout = cloud.about || defaultAbout;
-          const newSkills = cloud.skills?.length ? cloud.skills : defaultSkills;
-          const newProjects = cloud.projects?.length ? cloud.projects : defaultProjects;
-          const newExp = cloud.experiences?.length ? cloud.experiences : defaultExperience;
-          const newContact = cloud.contact || defaultContact;
-          const newMusic = cloud.music?.length ? cloud.music : defaultMusic;
-
-          setData({
-            about: newAbout,
-            skills: newSkills,
-            projects: newProjects,
-            experience: newExp,
-            contact: newContact,
-            music: newMusic,
-          });
-
-          return; // Berhenti di sini jika fetch cloud berhasil
-        }
-      } catch (e) {
-        console.error("Gagal mengambil data dari database cloud", e);
-      }
-
-      // PERBAIKAN 3: Fallback ke storage HANYA dilakukan jika API benar-benar mati/error.
-      setData({
-        about: storage.getAbout() || defaultAbout,
-        skills: storage.getSkills() || defaultSkills,
-        projects: storage.getProjects() || defaultProjects,
-        experience: storage.getExperience() || defaultExperience,
-        contact: storage.getContact() || defaultContact,
-        music: storage.getMusic() || defaultMusic,
-      });
-    }
+       } catch (e) {
+         console.error("Gagal mengambil data dari database cloud", e);
+         
+         // PERBAIKAN 3: Fallback ke storage HANYA dilakukan jika API benar-benar mati/error.
+         setData({
+           about: storage.getAbout() || defaultAbout,
+           skills: storage.getSkills() || defaultSkills,
+           projects: storage.getProjects() || defaultProjects,
+           experience: storage.getExperience() || defaultExperience,
+           contact: storage.getContact() || defaultContact,
+           music: storage.getMusic() || defaultMusic,
+         });
+       }
+     }
 
     fetchCloudData();
   }, []);
