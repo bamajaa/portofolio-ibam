@@ -13,8 +13,14 @@ async function initTables() {
   await query(`CREATE TABLE IF NOT EXISTS "Music" (id TEXT PRIMARY KEY, platform TEXT, title TEXT, artist TEXT, url TEXT, thumbnail TEXT)`);
 }
 
-export async function GET() {
+// Tambahkan parameter request ke fungsi GET, meskipun tidak dipakai.
+// Ini memaksa Next.js/Vercel untuk tidak meng-cache respons API ini.
+export async function GET(request: Request) {
   try {
+    // Membaca searchParams memaksa route menjadi dinamis
+    const { searchParams } = new URL(request.url);
+    const _t = searchParams.get('t'); // Dummy parameter pembunuh cache
+    
     await initTables();
     const aboutRes = await query('SELECT * FROM "About" LIMIT 1');
     const skillsRes = await query('SELECT * FROM "Skills"');
@@ -23,6 +29,7 @@ export async function GET() {
     const contactRes = await query('SELECT * FROM "Contact" LIMIT 1');
     const musicRes = await query('SELECT * FROM "Music"');
 
+    // Menambahkan header Cache-Control pada respons server
     return NextResponse.json({
       success: true,
       data: {
@@ -32,6 +39,10 @@ export async function GET() {
         experiences: experienceRes.rows,
         contact: contactRes.rows[0] || null,
         music: musicRes.rows,
+      }
+    }, {
+      headers: {
+        'Cache-Control': 'no-store, max-age=0',
       }
     });
   } catch (error) {
