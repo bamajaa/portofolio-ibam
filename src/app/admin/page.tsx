@@ -1,8 +1,6 @@
 "use client";
 
 // Tambahkan dua baris ini di bagian atas src/app/page.tsx
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
